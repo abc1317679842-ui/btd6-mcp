@@ -45,6 +45,18 @@ def title():
 
 
 @mcp.tool()
+def menu_state():
+    """Read title/main/ordinary solo menu readiness without clicking. Warnings and transitions are not ready."""
+    return call("menu_state")
+
+
+@mcp.tool()
+def menu_back():
+    """Return once from the observed ordinary map, difficulty, mode or hero menu. Never back through a match, warning or co-op menu."""
+    return call("menu_back")
+
+
+@mcp.tool()
 def maps():
     """List standard maps with unlock and save status from the main menu."""
     return call("maps")

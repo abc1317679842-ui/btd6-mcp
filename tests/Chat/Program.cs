@@ -6,6 +6,28 @@ static void Check(bool ok, string name)
     if (!ok) throw new Exception(name);
 }
 
+Check(SoloMenuGuard.Clear(true, false, false, false), "Clear ordinary menu");
+Check(!SoloMenuGuard.Clear(false, false, false, false) && !SoloMenuGuard.Clear(true, true, false, false) &&
+    !SoloMenuGuard.Clear(true, false, true, false) && !SoloMenuGuard.Clear(true, false, false, true),
+    "Hidden, busy, popup or active match is not clear");
+foreach (var (screen, type) in new[] {
+    ("MapSelectUI", "MapSelectScreen"), ("DifficultySelectUI", "DifficultySelectScreen"),
+    ("ModeSelectUI", "ModeScreen"), ("HeroDetailsUI", "HeroUpgradeDetails")
+})
+{
+    Check(SoloMenuGuard.SafeBack(screen, type, true, false), "Known ordinary menu back");
+    Check(!SoloMenuGuard.SafeBack(screen, type, false, false) &&
+        !SoloMenuGuard.SafeBack(screen, type, true, true) &&
+        !SoloMenuGuard.SafeBack(screen, "UnknownType", true, false), "Reject unsafe menu back");
+}
+Check(!SoloMenuGuard.SafeBack("StoreUI", "StoreScreen", true, false), "Store never backed");
+Check(SoloMenuGuard.IsMainReady("MainMenu", true, true, false, false, false), "Ordinary main ready");
+Check(!SoloMenuGuard.IsMainReady("MainMenu", true, true, true, false, false) &&
+    !SoloMenuGuard.IsMainReady("MainMenu", true, true, false, true, false) &&
+    !SoloMenuGuard.IsMainReady("MainMenu", true, true, false, false, true) &&
+    !SoloMenuGuard.IsMainReady("MainMenu", false, true, false, false, false) &&
+    !SoloMenuGuard.IsMainReady("MainMenu", true, false, false, false, false), "Main readiness guards");
+
 var room = ChatPacket.Room("match", "example");
 var lobby = ChatPacket.Room("lobby", "example");
 Check(room != lobby, "Different stages");
