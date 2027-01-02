@@ -5,6 +5,19 @@ static void Check(bool ok, string name)
 {
     if (!ok) throw new Exception(name);
 }
+Check(RewardMenuNavigationGuard.CalendarRoute("DailyRewardUI","MainMenu",0)&&RewardMenuNavigationGuard.CalendarRoute("DailyRewardUI","MainMenuUi",2)&&!RewardMenuNavigationGuard.CalendarRoute("DailyRewardUI","StoreUI",0),"Calendar fallback native return");
+Check(RewardMenuNavigationGuard.CanSelect(false,false,false,true)&&!RewardMenuNavigationGuard.CanSelect(true,false,false,true)&&!RewardMenuNavigationGuard.CanSelect(false,true,false,true),"Gift select only ordinary non-owned unlocked goal");
+Check(RewardMenuNavigationGuard.CanOpenCalendar(1,false,false)&&!RewardMenuNavigationGuard.CanOpenCalendar(1,true,false)&&!RewardMenuNavigationGuard.CanOpenCalendar(1,false,true)&&!RewardMenuNavigationGuard.CanOpenCalendar(1,false,null)&&!RewardMenuNavigationGuard.CanOpenCalendar(2,false,false),"No calendar route for ready, mixed, unknown or ambiguous chest state");
+Check(RewardMenuNavigationGuard.CanOpenGift(1,true,false)&&!RewardMenuNavigationGuard.CanOpenGift(1,true,true)&&!RewardMenuNavigationGuard.CanOpenGift(2,true,false)&&!RewardMenuNavigationGuard.CanOpenGift(1,false,false),"Never claim a ready or ambiguous gift");
+Check(RewardMenuNavigationGuard.Unfinished(2,5)&&!RewardMenuNavigationGuard.Unfinished(5,5)&&!RewardMenuNavigationGuard.Unfinished(null,5),"Only unfinished visible goals may be selected");
+Check(RewardMenuNavigationGuard.DistinctControl(1,2,3)&&!RewardMenuNavigationGuard.DistinctControl(1,1,3)&&!RewardMenuNavigationGuard.DistinctControl(1,2,1)&&!RewardMenuNavigationGuard.DistinctControl(1,0,3),"Native goal control distinct from get-now and other controls");
+var rewardNavigation=new RewardMenuNavigationGuard();
+var navigationToken=rewardNavigation.Bind(1,new[]{("open_daily_calendar",2L),("back_gift",3L),("back_gift",4L)},100)!;
+Check(!rewardNavigation.Consume(1,"back_gift",3,navigationToken,101)&&!rewardNavigation.Consume(9,"open_daily_calendar",2,navigationToken,101),"Wrong screen and duplicate control rejected");
+Check(rewardNavigation.Consume(1,"open_daily_calendar",2,navigationToken,101)&&!rewardNavigation.Consume(1,"open_daily_calendar",2,navigationToken,102),"Exact state one-shot");
+navigationToken=rewardNavigation.Bind(1,new[]{("select:example",2L)},100)!;
+Check(!rewardNavigation.Consume(1,"select:example",2,navigationToken,15100),"Expired navigation rejected");
+
 
 var room = ChatPacket.Room("match", "example");
 var lobby = ChatPacket.Room("lobby", "example");

@@ -60,12 +60,27 @@ class BoardTests(unittest.TestCase):
 
 
 class AgentTests(unittest.TestCase):
+    @patch("agent_mcp.call")
+    def test_reward_navigation_arguments(self, call):
+        agent.reward_navigation()
+        call.assert_called_once_with("reward_navigation", action="state")
+        call.reset_mock()
+        agent.reward_navigation("open_daily_calendar", "fresh")
+        call.assert_called_once_with("reward_navigation", action="open_daily_calendar", confirmation="fresh")
+        call.reset_mock()
+        for args in (("claim_daily_chest", "token"), ("open_tower_gift",), ("state","token"), ("purchase","token"), ("select:","token")):
+            with self.assertRaises(ValueError):
+                agent.reward_navigation(*args)
+        call.assert_not_called()
+
+
     def test_discovery(self):
         tools = {t.name: t for t in asyncio.run(agent.mcp.list_tools())}
         self.assertTrue({"heroes", "abilities", "lobby_connect", "lobby_action", "micro", "chat_pair",
                          "emotes", "chat_status", "read_messageboard", "export_messageboard"} <= tools.keys())
         self.assertIn("steps", tools["micro"].inputSchema["required"])
-        self.assertEqual(len(tools), 58)
+        self.assertEqual(len(tools), 59)
+        self.assertIn("reward_navigation", tools)
         self.assertTrue({"maplist_maps", "maplist_play"} <= tools.keys())
         self.assertEqual(tools["maplist_play"].inputSchema["required"], ["code"])
         self.assertIn("acknowledge_popup", tools)

@@ -45,6 +45,18 @@ def title():
 
 
 @mcp.tool()
+def reward_navigation(action: str = "state", confirmation: str | None = None):
+    """Navigate ordinary daily calendar and tower gift goal selection. Never claims a ready reward or buys towers. Read state before each action."""
+    if action == "state":
+        if confirmation is not None:
+            raise ValueError("state does not consume confirmation")
+        return call("reward_navigation", action=action)
+    if (action not in ("open_daily_calendar", "open_tower_gift", "back_calendar", "back_gift")
+            and not (action.startswith(("highlight:", "select:")) and action.partition(":")[2])) or not confirmation:
+        raise ValueError("Unknown or unconfirmed reward menu action")
+    return call("reward_navigation", action=action, confirmation=confirmation)
+
+@mcp.tool()
 def maps():
     """List standard maps with unlock and save status from the main menu."""
     return call("maps")
