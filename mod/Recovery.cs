@@ -158,9 +158,21 @@ public sealed partial class Agent
                 var view = new NoticeGuard.View(match, pop.Pointer.ToInt64(), ok?.Pointer.ToInt64() ?? 0,
                     callback, type, title, body, label, paid, choice, Visible(pop.spinnerObj));
                 bool soloPlaying = !I.IsCoop && phase == "playing" && pendingMenu == null;
-                int activePopups = soloPlaying ? PopupScreen.instance.AllActivePopups().ToList().Count : 0;
-                notice = NoticeGuard.Identify(view, I.IsCoop, B.Model.gameMode,
-                    key => PopupScreen.Locs?.GetText(key) ?? "", soloPlaying, activePopups);
+                bool soloVictory = !I.IsCoop && phase == "victory" && pendingMenu == null;
+                int activePopups = PopupScreen.instance.AllActivePopups().ToList().Count;
+                var visibleButtons = pop.gameObject.GetComponentsInChildren<Button>(false).ToList()
+                    .Where(b => b != null && b.gameObject.activeInHierarchy).ToArray();
+                bool exactOk = ok != null && visibleButtons.Length == 1 && visibleButtons[0].Pointer == ok.Pointer;
+                if (NoticeGuard.SingleOk(Usable(ok), visibleButtons.Length, exactOk, activePopups))
+                {
+                    string defaultOk = NativeNoticeText.DefaultOk();
+                    notice = NoticeGuard.Identify(view, I.IsCoop, B.Model.gameMode, NativeNoticeText.Displayed,
+                        soloPlaying, activePopups, defaultOk, soloVictory, I.IsFreePlay)
+                        ?? NoticeGuard.Identify(view, I.IsCoop, B.Model.gameMode, NativeNoticeText.Raw,
+                            soloPlaying, activePopups, defaultOk, soloVictory, I.IsFreePlay)
+                        ?? NoticeGuard.Identify(view, I.IsCoop, B.Model.gameMode, NativeNoticeText.DefaultText,
+                            soloPlaying, activePopups, defaultOk, soloVictory, I.IsFreePlay);
+                }
                 if (notice != null && !blocked)
                 {
                     boundNotice = true;

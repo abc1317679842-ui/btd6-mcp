@@ -244,9 +244,9 @@ var localizedMessages = new Dictionary<string, string> {
     ["GameRestartedTitle"] = "Restarted", ["GameRestartedDescription"] = "A teammate restarted.",
     ["et_clickstitle"] = "CHIMPS", ["et_clicksdescription"] = "Rules for this mode.", ["OK"] = "Aceptar"
 };
-string Lookup(string id) => localizedMessages.GetValueOrDefault(id, id);
+string Lookup(string id) => localizedMessages.GetValueOrDefault(id, "");
 var info = new NoticeGuard.View("a", 101, 102, 103, "Popup", "Round restored", "A teammate continued.",
-    "OK", false, false, false);
+    Lookup("OK"), false, false, false);
 Check(NoticeGuard.Identify(info, true, "Clicks", Lookup) == "GameContinued" &&
     NoticeGuard.Identify(info with {title="Restarted", body="A teammate restarted.", label="Aceptar"},
         true, "Clicks", Lookup) == "GameRestarted", "Localized co-op notices");
@@ -290,14 +290,14 @@ foreach (var key in soloTipKeys)
     Check(NoticeGuard.Identify(tip, false, "Standard", _ => "", true, 1) == null,
         "Missing localization never authorizes acknowledgement");
 }
-var targetingTip = info with { title = SoloLookup("ChangeTargeting"), body = SoloLookup("TargetingOptionFirstTimePopup") };
+var targetingTip = info with { title = SoloLookup("ChangeTargeting"), body = SoloLookup("TargetingOptionFirstTimePopup"), label = SoloLookup("OK") };
 Check(NoticeGuard.Identify(targetingTip, false, "Standard", SoloLookup, true, 1) == "bloon_tip_targeting",
     "Exact targeting hint");
-foreach (var excluded in new[] { "loginprompt", "monkeyknowledge", "unknown" })
+foreach (var excluded in new[] { "loginprompt", "unknown" })
 {
-    var excludedTip = info with { title = SoloLookup("ft_" + excluded + "title"), body = SoloLookup("ft_" + excluded + "description") };
+    var excludedTip = info with { title = SoloLookup("ft_" + excluded + "title"), body = SoloLookup("ft_" + excluded + "description"), label = SoloLookup("OK") };
     Check(NoticeGuard.Identify(excludedTip, false, "Standard", SoloLookup, true, 1) == null,
-        "Account, separate progression, and unknown prompts remain review-only");
+        "Account and unknown prompts remain review-only");
 }
 var soloGuard = new NoticeGuard();
 var soloToken = soloGuard.Bind(targetingTip)!;
@@ -316,6 +316,38 @@ var second = guard.Bind(info)!;
 Check(first != second && guard.Bind(info with {popup=104}) != second && !guard.Consume(second), "Replaced notice");
 Check(RecoveryGuard.Restored("defeat", false, 1, false, resultScreen:false) &&
     NoticeGuard.Identify(info, true, "Clicks", Lookup) == "GameContinued", "P2 can recover with notice open");
+foreach (var locale in new[] {
+    new[] {"Test title", "Test body", "Okay"},
+    new[] {"测试标题", "测试正文", "确认"},
+    new[] {"Titre exemple", "Texte exemple", "D’accord"},
+    new[] {"Тест заголовка", "Тест текста", "ОК"}
+})
+{
+    string ExampleLocal(string k) => k switch {
+        "ft_monkeyknowledgetitle" => locale[0], "ft_monkeyknowledgedescription" => locale[1],
+        "OK" => locale[2], _ => ""
+    };
+    var item = info with { title=locale[0], body=locale[1], label=locale[2] };
+    Check(NoticeGuard.Identify(item,false,"Standard",ExampleLocal,true,1)=="progression_tip_monkeyknowledge","Current locale information");
+    Check(NoticeGuard.Identify(item,false,"Standard",ExampleLocal,false,1,soloVictory:true)=="progression_tip_monkeyknowledge","Victory information");
+    Check(NoticeGuard.Identify(item,false,"Standard",ExampleLocal,false,1)==null,"Wrong progression context");
+    Check(NoticeGuard.Identify(item,true,"Standard",ExampleLocal,true,1)==null,"No new co-op progression action");
+    foreach(var bad in new[]{item with{body="Foreign"},item with{label="Continue"},item with{payment=true},item with{choice=true},item with{type="ModdingPopup"}})
+        Check(NoticeGuard.Identify(bad,false,"Standard",ExampleLocal,true,1)==null,"Unsafe info cannot be acknowledged");
+    Check(NoticeGuard.Identify(item with{label="OK"},false,"Standard",ExampleLocal,true,1,nativeDefaultOk:"OK")=="progression_tip_monkeyknowledge","Exact default OK");
+}
+foreach(var progression in new[]{"bananafarm","lowstamina","monkeyknowledge","monkeyteams","paragon","powers","sandboxmode","sheriffplaced","trackremovable","ultimatepower"})
+{
+    var item=info with{title=SoloLookup("ft_"+progression+"title"),body=SoloLookup("ft_"+progression+"description"),label=SoloLookup("OK")};
+    Check(NoticeGuard.Identify(item,false,"Standard",SoloLookup,true,1)=="progression_tip_"+progression,"Explicit progression pair");
+    Check(NoticeGuard.Identify(item with{body=item.body+" purchase"},false,"Standard",SoloLookup,true,1)==null,"Changed sentence denied");
+}
+string Substitution(string id)=>id switch{
+    "ft_upgradesremindertitle"=>"Example upgrade title","ft_upgradesreminderdescription"=>"Use {INPUT_TYPE} now.","Click"=>"Click here","OK"=>"Acknowledge",_=>""};
+var substituted=info with{title=Substitution("ft_upgradesremindertitle"),body="Use Click here now.",label="Acknowledge"};
+Check(NoticeGuard.Identify(substituted,false,"Standard",Substitution,true,1)=="progression_tip_upgradesreminder","Exact native substitution");
+Check(NoticeGuard.Identify(substituted with{body="Use Buy now."},false,"Standard",Substitution,true,1)==null,"No arbitrary substitution");
+Check(NoticeGuard.SingleOk(true,1,true,1)&&!NoticeGuard.SingleOk(true,2,true,1)&&!NoticeGuard.SingleOk(true,1,false,1)&&!NoticeGuard.SingleOk(false,1,true,1)&&!NoticeGuard.SingleOk(true,1,true,2),"Exact lifecycle popup click envelope");
 Console.WriteLine("Co-op notices, safe acknowledgements and rejection cases passed.");
 using var local = new RelayCodec(room);
 using var remote = new RelayCodec(room);
