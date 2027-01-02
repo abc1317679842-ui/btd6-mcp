@@ -83,6 +83,8 @@ public sealed partial class Agent : BloonsTD6Mod
     {
         PollMapDownload();
         ObserveRecovery();
+        ObserveHeroPurchase();
+        ObserveKnowledgeBinding();
         DrainChat();
         RunMicro();
         host?.Pump(j => {
@@ -135,6 +137,8 @@ public sealed partial class Agent : BloonsTD6Mod
     {
         var op = Arg(j, "op");
         if (op == "heroes") return HeroMenu(j);
+        if (op == "hero_purchase") return ResourceHeroMenu(j);
+        if (op is "monkey_knowledge_state" or "monkey_knowledge_action") return KnowledgeMenu(j,op=="monkey_knowledge_action");
         if (op is "lobby_state" or "lobby_action" or "lobby_ready" or "lobby_start_checked") return Lobby(j, op);
         if (op is "chat_read" or "chat_send" or "chat_pair" or "chat_status" or "chat_probe") return Chat(op, j);
         if (op == "events")

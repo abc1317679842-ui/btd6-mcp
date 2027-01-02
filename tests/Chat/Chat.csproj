@@ -15,5 +15,5 @@
     <Compile Include="../../mod/NoticeGuard.cs" Link="NoticeGuard.cs" />
     <Compile Include="../../mod/Timeline.cs" Link="Timeline.cs" />
     <Compile Include="../../mod/EmoteSnapshot.cs" Link="EmoteSnapshot.cs" />
-  </ItemGroup>
+  <Compile Include="../../mod/NativeNumberGuard.cs" Link="NativeNumberGuard.cs" /><Compile Include="../../mod/ResourceNumberGuard.cs" Link="ResourceNumberGuard.cs" /><Compile Include="../../mod/ResourceMenuToken.cs" Link="ResourceMenuToken.cs" /><Compile Include="../../mod/KnowledgeMenuGuard.cs" Link="KnowledgeMenuGuard.cs" /><Compile Include="../../mod/HeroPurchaseGuard.cs" Link="HeroPurchaseGuard.cs" /><Compile Include="../../mod/EarnedResourceGate.cs" Link="EarnedResourceGate.cs" /></ItemGroup>
 </Project>

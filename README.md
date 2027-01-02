@@ -65,6 +65,11 @@ Use `game_controls(match)` for the currently enabled menu actions. The same info
 
 During live solo testing on Cubism CHIMPS, the opening defeat offered Restart and Home. A round 10 defeat offered Retry Last Round. MCP accepted the free confirmation, observed the restored round with one life and $964, and verified a Ninja Discipline upgrade. Both players should update and reconnect MCP before testing co-op recovery.
 
+### Earned main-menu hero purchases and Monkey Knowledge
+
+Open the ordinary Heroes screen with `hero_purchase("open")`, then list visible native Monkey Money prices with `hero_purchase("list")`. Preview the chosen hero, inspect the purchase offer, then use `hero_purchase("prepare_purchase", id)`. Only after an explicit decision, pass the exact quoted price, balance and confirmation to `hero_purchase("purchase", ...)`. Verify ownership and exact native balance deduction with `hero_purchase("purchase_status")`; never automatically retry an unverified purchase. The existing owned hero selection remains unchanged. Only exact normal Monkey Money controls are accepted; IAP, paid content, stores and unknown screens are excluded.
+
+On the ordinary main menu, use `monkey_knowledge_state()` and the listed token-bound actions to open, choose a visible branch, select a knowledge item, and inspect prerequisites, point balance and native Monkey Money cost. Learning requires `expected_points=1` and the exact displayed `expected_monkey_money` cost. Refresh state after every action and verify the learned status and both balances. An unresolved resource transaction holds a shared named gate until exact native verification; hero, knowledge and independently integrated achievement or daily rewards cannot overlap. Menu changes and timeouts never release uncertain transactions. No profile edits, debug operations, respec, account actions or real-money purchase are supported.
 ### CHIMPS and ability timing
 
 Use `heroes(action="open")` from main, then `list`, `preview` and `select` with an owned ID. Check the menu between actions. Selection persists. Exit with `back` if still in Heroes. Choose `new_game(map, "Hard", "CHIMPS")` for an unlocked run. The game's internal mode ID is `Clicks`. CHIMPS disables selling. Check `state().chimps`, cash, lives, round, mode and actual shop offers before committing to a build.

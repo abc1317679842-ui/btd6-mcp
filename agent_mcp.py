@@ -382,6 +382,34 @@ def heroes(action: Literal["open", "list", "preview", "select", "back"] = "list"
 
 
 @mcp.tool()
+def hero_purchase(action: Literal["open", "list", "preview", "back", "prepare_purchase", "purchase", "purchase_status", "dismiss_purchase"] = "list",
+                  id: str | None = None, confirmation: str | None = None, expected_price: int | None = None, expected_balance: int | None = None):
+    """Inspect visible native heroes and game-earned Monkey Money prices. Prepare and explicitly confirm one exact purchase; verify purchase_status. Never real currency or IAP."""
+    if action == "purchase":
+        if not id or not confirmation or type(expected_price) is not int or type(expected_balance) is not int or expected_price <= 0 or expected_balance < expected_price:
+            raise GameError("Provide the exact prepared native hero quote and current balance")
+    return call("hero_purchase", action=action, id=id, confirmation=confirmation, expected_price=expected_price, expected_balance=expected_balance)
+
+
+
+@mcp.tool()
+def monkey_knowledge_state():
+    """Read visible ordinary knowledge pages, point/Monkey Money balances and one-use native actions."""
+    return call("monkey_knowledge_state")
+
+
+@mcp.tool()
+def monkey_knowledge_action(action: str, confirmation: str, expected_points: int | None = None, expected_monkey_money: int | None = None):
+    """Execute a current native knowledge action; learn requires the exact point and in-game Monkey Money cost. Refresh state and verify outcome."""
+    if not action or not confirmation:
+        raise GameError("Refresh monkey_knowledge_state")
+    if action.startswith("learn:") and (type(expected_points) is not int or expected_points != 1 or type(expected_monkey_money) is not int or expected_monkey_money < 0):
+        raise GameError("Provide the exact one-point cost and game-earned Monkey Money cost")
+    return call("monkey_knowledge_action", action=action, confirmation=confirmation, expected_points=expected_points, expected_monkey_money=expected_monkey_money)
+
+
+
+@mcp.tool()
 def hero():
     """Inspect the placed hero, including Geraldo stock or Corvus mana and spell readiness."""
     return call("hero")

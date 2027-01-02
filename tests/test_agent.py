@@ -65,7 +65,8 @@ class AgentTests(unittest.TestCase):
         self.assertTrue({"heroes", "abilities", "lobby_connect", "lobby_action", "micro", "chat_pair",
                          "emotes", "chat_status", "read_messageboard", "export_messageboard"} <= tools.keys())
         self.assertIn("steps", tools["micro"].inputSchema["required"])
-        self.assertEqual(len(tools), 58)
+        self.assertEqual(len(tools), 61)
+        self.assertTrue({"hero_purchase","monkey_knowledge_state","monkey_knowledge_action"} <= tools.keys())
         self.assertTrue({"maplist_maps", "maplist_play"} <= tools.keys())
         self.assertEqual(tools["maplist_play"].inputSchema["required"], ["code"])
         self.assertIn("acknowledge_popup", tools)
@@ -272,3 +273,24 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(len(sites), 4)
         self.assertEqual(list(sites[0]["lanes"]), ["20"])
         self.assertEqual(sites[0]["x"], 1.5)
+
+
+class ResourceProgressionTests(unittest.TestCase):
+    def test_hero_purchase_requires_exact_quote(self):
+        with patch.object(agent, "call") as call:
+            with self.assertRaises(GameError):
+                agent.hero_purchase("purchase", id="example", expected_price=500, expected_balance=1000)
+            with self.assertRaises(GameError):
+                agent.hero_purchase("purchase", id="example", confirmation="tok", expected_price=True, expected_balance=1000)
+            call.assert_not_called()
+            agent.hero_purchase("purchase", id="example", confirmation="tok", expected_price=500, expected_balance=1000)
+            call.assert_called_once_with("hero_purchase", action="purchase", id="example", confirmation="tok", expected_price=500, expected_balance=1000)
+
+    def test_knowledge_exact_cost(self):
+        with patch.object(agent, "call") as call:
+            for p, m in [(None,0),(0,0),(1,-1),(True,0),(1,True)]:
+                with self.assertRaises(GameError):
+                    agent.monkey_knowledge_action("learn:example", "tok", p, m)
+            call.assert_not_called()
+            agent.monkey_knowledge_action("learn:example", "tok", 1, 0)
+            call.assert_called_once_with("monkey_knowledge_action", action="learn:example", confirmation="tok", expected_points=1, expected_monkey_money=0)
