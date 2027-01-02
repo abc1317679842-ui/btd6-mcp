@@ -248,6 +248,38 @@ Check(!pauseRestart.Matches("other", 100, 1100, 42, 17, "Restart?", false) &&
     pauseRestart.Matches("run", 100, 1100, 42, 17, "重新开始？", false) &&
     !pauseRestart.Matches("run", 100, 1200, 43, 17, "重新开始？", false),
     "Native pause restart requires the current free confirmation with exact callback and popup");
+{
+    var navigation=new SoloMapMenuGuard();
+    var token=navigation.Bind("map:Exact",42,false,1000)!;
+    Check(navigation.Bind("map:Exact",42,false,1001)==token,"Stable native menu token");
+    Check(!navigation.Consume("map:Other",42,false,token,1002),"Changed menu choices reject stale token");
+    Check(!navigation.Consume("map:Exact",43,false,token,1002),"Changed screen pointer rejects stale token");
+    Check(!navigation.Consume("map:Exact",42,true,token,1002),"New popup invalidates action");
+    Check(!navigation.Consume("map:Exact",42,false,token,16000),"Menu token expiry");
+    Check(navigation.Consume("map:Exact",42,false,token,1003)&&!navigation.Consume("map:Exact",42,false,token,1004),"One-use native action token");
+    token=navigation.Bind("map:Exact",42,false,2000)!;navigation.Observe(42,false,true,false);
+    Check(!navigation.Consume("map:Exact",42,false,token,2001),"Busy transition invalidates previous read");
+    token=navigation.Bind("popup:category",42,true,3000)!;navigation.Observe(42,false,false,false);
+    Check(!navigation.Consume("popup:category",42,true,token,3001),"Dismissed popup invalidates token");
+    Check(SoloMapMenuGuard.InterpretCount("12 / 15")==((int?)12,(int?)15,(int?)3),"Visible category fraction");
+    Check(SoloMapMenuGuard.InterpretCount("20 / 15").remaining==0,"No negative remaining");
+    Check(SoloMapMenuGuard.InterpretCount("12 of 15").remaining==null,"Uncertain localization not guessed");
+    Check(SoloMapMenuGuard.InterpretCount("15/0").remaining==null,"Invalid visible target");
+    Check(SoloMapMenuGuard.PageMapCount(false,6,24)==24&&SoloMapMenuGuard.PageMapCount(true,3,24)==3,"Native page map count, not category index");
+    Check(SoloMapMenuGuard.PageMapCount(true,null,24)==null,"Unknown search results not inferred from category");
+    Check(SoloMapMenuGuard.CategoryNotice(true,"MapDifficultyUnlockPopup",1,false,false,false,true),"Exact benign category notice");
+    Check(SoloMapMenuGuard.ExactNativeOk(true,11,1,11,true),"Only the native OK pointer is accepted");
+    Check(!SoloMapMenuGuard.ExactNativeOk(true,11,2,11,true)&&!SoloMapMenuGuard.ExactNativeOk(true,11,1,12,true),"Multiple or different OK buttons are not inferred");
+    Check(!SoloMapMenuGuard.ExactNativeOk(false,11,1,11,true)&&!SoloMapMenuGuard.ExactNativeOk(true,11,1,11,false),"Hidden and disabled OK routes rejected");
+    Check(!SoloMapMenuGuard.ExactNativeOk(true,11,2,11,true),"Independent visible popup control blocks native OK even if OK itself is unique within its subtree");
+    Check(!SoloMapMenuGuard.ExactNativeOk(true,11,1,12,true),"A sole visible non-OK popup control is not substituted");
+    Check(!SoloMapMenuGuard.CategoryNotice(true,"Popup",1,false,false,false,true)&&!SoloMapMenuGuard.CategoryNotice(true,"MapDifficultyUnlockPopup",2,false,false,false,true)&&!SoloMapMenuGuard.CategoryNotice(true,"MapDifficultyUnlockPopup",1,true,false,false,true)&&!SoloMapMenuGuard.CategoryNotice(true,"MapDifficultyUnlockPopup",1,false,true,false,true),"Unknown payment, choices and stacked popups not exposed");
+    Check(SoloMapMenuGuard.CanSelectMap(true,true,true,false,true),"Ordinary unlocked unsaved map");
+    Check(!SoloMapMenuGuard.CanSelectMap(false,true,true,false,true)&&!SoloMapMenuGuard.CanSelectMap(true,true,true,true,true)&&!SoloMapMenuGuard.CanSelectMap(true,false,true,false,true),"No locked category, existing save, or custom map start");
+    Check(SoloMapMenuGuard.KnownMode("Hard","Hard")&&SoloMapMenuGuard.CanonicalMode("Hard","Hard")=="Standard"&&SoloMapMenuGuard.KnownMode("Hard","Clicks")&&!SoloMapMenuGuard.KnownMode("Easy","Clicks"),"Canonical ordinary modes in their native difficulty");
+    Check(!SoloMapMenuGuard.CanSelectMode(true,true,true,false,true)&&!SoloMapMenuGuard.CanSelectMode(true,true,false,true,true),"Locked interactive mode or new save still denied");
+    Check(SoloMapMenuGuard.ExactButtonBinding("OnHardClicked","OnHardClicked",42,42,1)&&!SoloMapMenuGuard.ExactButtonBinding("OnHardClicked","OnHardClicked",42,42,2)&&!SoloMapMenuGuard.ExactButtonBinding("OnHardClicked","OnMediumClicked",42,42,1),"Only one exact native alternate callback");
+}
 var recovery = new RecoveryGuard("run", 100, "retry_last_round", 1000);
 const string prompt = "Retry Last Round? Are you sure? Yes";
 Check(!recovery.Matches("run", 100, 1100, 41, 50, "Restart game?", false) &&

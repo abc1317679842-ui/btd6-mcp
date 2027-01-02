@@ -14,6 +14,7 @@
     <Compile Include="../../mod/RecoveryGuard.cs" Link="RecoveryGuard.cs" />
     <Compile Include="../../mod/NoticeGuard.cs" Link="NoticeGuard.cs" />
     <Compile Include="../../mod/SoloMenuGuard.cs" Link="SoloMenuGuard.cs" />
+    <Compile Include="../../mod/SoloMapMenuGuard.cs" Link="SoloMapMenuGuard.cs" />
     <Compile Include="../../mod/Timeline.cs" Link="Timeline.cs" />
     <Compile Include="../../mod/EmoteSnapshot.cs" Link="EmoteSnapshot.cs" />
   </ItemGroup>

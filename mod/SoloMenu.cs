@@ -27,14 +27,7 @@ public sealed partial class Agent
         var current = CurrentMenu;
         var title = UnityEngine.Object.FindObjectOfType<TitleScreen>();
         string screen = Menu, type = current?.GetIl2CppType().Name ?? "";
-        bool clear = SoloMenuGuard.Clear(MenuVisible(current), SoloMenuBusy, Popup, Ready);
-        bool typedBack = current?.TryCast<MapSelectScreen>() != null && screen == "MapSelectUI" ||
-            current?.TryCast<DifficultySelectScreen>() != null && screen == "DifficultySelectUI" ||
-            current?.TryCast<ModeScreen>() != null && screen == "ModeSelectUI" ||
-            current?.TryCast<HeroUpgradeDetails>() != null && screen == "HeroDetailsUI";
-        bool coop = (screen is "MapSelectUI" or "DifficultySelectUI" or "ModeSelectUI" or "HeroDetailsUI") &&
-            InGameData.Editable != null && InGameData.Editable.selectedCoopMode;
-        bool canBack = typedBack && SoloMenuGuard.SafeBack(screen, type, clear, coop);
+        bool canBack = CanBackSoloMenu(current, screen, type, SoloMenuBusy);
         bool titleReady = TitleReady(title), mainReady = phase == "menu" && MainReady();
         if (back)
         {
@@ -46,5 +39,16 @@ public sealed partial class Agent
             menuType = type, popup = Popup, busy = SoloMenuBusy, titleReady, mainReady, canBack,
             actions = new[] { titleReady ? "title" : null, mainReady ? "new_game" : null,
                 canBack ? "menu_back" : null }.Where(a => a != null).ToArray() };
+    }
+    private static bool CanBackSoloMenu(GameMenu? current,string screen,string type,bool busy)
+    {
+        bool clear=SoloMenuGuard.Clear(MenuVisible(current),busy,Popup,Ready);
+        bool typedBack=current?.TryCast<MapSelectScreen>()!=null&&screen=="MapSelectUI" ||
+            current?.TryCast<DifficultySelectScreen>()!=null&&screen=="DifficultySelectUI" ||
+            current?.TryCast<ModeScreen>()!=null&&screen=="ModeSelectUI" ||
+            current?.TryCast<HeroUpgradeDetails>()!=null&&screen=="HeroDetailsUI";
+        bool coop=(screen is "MapSelectUI" or "DifficultySelectUI" or "ModeSelectUI" or "HeroDetailsUI")&&InGameData.Editable!=null&&
+            (InGameData.Editable.selectedCoopMode||InGameData.Editable.selectedCouchMode);
+        return typedBack&&SoloMenuGuard.SafeBack(screen,type,clear,coop);
     }
 }

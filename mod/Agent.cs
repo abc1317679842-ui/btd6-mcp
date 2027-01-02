@@ -83,6 +83,7 @@ public sealed partial class Agent : BloonsTD6Mod
     {
         PollMapDownload();
         ObserveRecovery();
+        ObserveSoloNavigation();
         DrainChat();
         RunMicro();
         host?.Pump(j => {
@@ -136,6 +137,7 @@ public sealed partial class Agent : BloonsTD6Mod
         var op = Arg(j, "op");
         if (op == "heroes") return HeroMenu(j);
         if (op is "menu_state" or "menu_back") return SoloMenuState(op == "menu_back");
+        if (op is "native_menu_state" or "native_menu_action") return SoloMapMenu(j, op == "native_menu_action");
         if (op is "lobby_state" or "lobby_action" or "lobby_ready" or "lobby_start_checked") return Lobby(j, op);
         if (op is "chat_read" or "chat_send" or "chat_pair" or "chat_status" or "chat_probe") return Chat(op, j);
         if (op == "events")

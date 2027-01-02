@@ -45,6 +45,19 @@ def title():
 
 
 @mcp.tool()
+def native_menu_state():
+    """Read ordinary solo Play, visible map categories, unlock progress and selection controls. Never dismiss a warning or launch an unspecified match."""
+    return call("native_menu_state")
+
+
+@mcp.tool()
+def native_menu_action(action: str, token: str):
+    """Submit one exact action offered by native_menu_state with its fresh token; re-read after every action. No purchases or save overwrite."""
+    if not action or not token:
+        raise GameError("Explicit native menu action and fresh token required")
+    return call("native_menu_action", action=action, token=token)
+
+@mcp.tool()
 def menu_state():
     """Read title/main/ordinary solo menu readiness without clicking. Warnings and transitions are not ready."""
     return call("menu_state")
