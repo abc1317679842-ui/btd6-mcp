@@ -144,7 +144,7 @@ public sealed partial class Agent
                     bool exact = id == selected && sel != null && !sel.isParagon &&
                         XpPtr(screen.selectedDetails) == XpPtr(u) && XpPtr(sel.selectedDetails) == XpPtr(u);
                     bool price = exact && XpVisible(sel!.xpUnlockCost) &&
-                        TowerXpGuard.DisplayedPriceMatches(sel.xpUnlockCost.text, model.xpCost);
+                        NativeNumberText.XpMatches(sel.xpUnlockCost.text, model.xpCost);
                     bool acquire = exact && Usable(sel!.aquireButton);
                     XpRoute? route = acquire ? FindXpRoute(screen, sel!.aquireButton) : null;
                     bool learn = TowerXpGuard.CanLearn(eligible, exact, price, acquire, route != null, pendingTowerXp != null);

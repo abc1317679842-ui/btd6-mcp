@@ -30,9 +30,39 @@ Check(!TowerXpGuard.Eligible(true, false, false, false, true, 299, 300, 1, false
     !TowerXpGuard.Eligible(true, false, false, true, true, 1000, 300, 1, false) &&
     !TowerXpGuard.Eligible(true, false, false, false, false, 1000, 300, 1, false),
     "Insufficient XP, prerequisite, unowned, learned, Paragon, restricted or hidden denied");
-Check(TowerXpGuard.DisplayedPriceMatches("Example 1,000 XP", 1000) &&
-    !TowerXpGuard.DisplayedPriceMatches("Example 999 XP", 1000) &&
-    !TowerXpGuard.DisplayedPriceMatches("Example 0 XP", 0), "Exact positive XP price");
+Check(NativeNumberGuard.XpMatches("800 XP",800,"en"),"native XP label English");
+Check(NativeNumberGuard.XpMatches("1.000 EP",1000,"German","EP"),"German localized XP text");
+Check(NativeNumberGuard.XpMatches("800 PE",800,"pt-BR","PE"),"Portuguese XP");
+Check(NativeNumberGuard.XpMatches("800 PD",800,"pl","PD"),"Polish XP");
+Check(NativeNumberGuard.XpMatches("\u0668\u0660\u0660 \u0646\u0642\u0627\u0637 \u0627\u0644\u062e\u0628\u0631\u0629",800,"ar","\u0646\u0642\u0627\u0637 \u0627\u0644\u062e\u0628\u0631\u0629"),"Arabic native localized XP");
+Check(!NativeNumberGuard.XpMatches("$500",500,"en"),"money cannot satisfy XP quote");
+Check(!NativeNumberGuard.XpMatches("500 XP extra",500,"en"),"mixed text rejected");
+Check(!NativeNumberGuard.XpMatches("500 XP",501,"en"),"model quote mismatch");
+Check(NativeNumberGuard.XpMatches("\u89e3\u9501\u82b1\u8d39\uff1a\n170 XP",170,"zh-CN","XP","\u89e3\u9501\u82b1\u8d39\uff1a"),"Chinese actual native XP price");
+Check(NativeNumberGuard.XpMatches("Unlock for:\n170 XP",170,"en","XP","Unlock for:"),"English actual native XP price");
+Check(NativeNumberGuard.XpMatches("Desbloquear por:\n1.000 PE",1000,"es-ES","PE","Desbloquear por:"),"Spanish actual native XP label");
+Check(NativeNumberGuard.XpMatches("Freischalten f\u00fcr:\n1.000 XP",1000,"de-DE","XP","Freischalten f\u00fcr:"),"German exact native XP label");
+Check(!NativeNumberGuard.XpMatches("Unlock for:\n170 XP",170,"zh-CN","XP","\u89e3\u9501\u82b1\u8d39\uff1a"),"foreign header rejected");
+Check(!NativeNumberGuard.XpMatches("Unlock for:\nUnlock for:170 XP",170,"en","XP","Unlock for:"),"repeated header rejected");
+Check(!NativeNumberGuard.XpMatches("Unlock for:\n17.0 XP",170,"en","XP","Unlock for:"),"decimal quote rejected");
+Check(!NativeNumberGuard.XpMatches("Unlock for:\n170 XP extra",170,"en","XP","Unlock for:"),"extra quote text rejected");
+Check(!NativeNumberGuard.XpMatches("Unlock for:\n170 XP",171,"en","XP","Unlock for:"),"native model mismatch");
+Check(NativeNumberGuard.ExactNativePrice("2.500",2500,"2.500"),"German actual native hero quote");
+Check(NativeNumberGuard.ExactNativePrice("3.000",3000,"3.000"),"German PatFusty actual native quote");
+Check(NativeNumberGuard.ExactNativePrice("2,500",2500,"2,500"),"English exact native quote");
+Check(NativeNumberGuard.ExactNativePrice("<color=#444>2,500</color>",2500,"2,500"),"exact native cosmetic wrapper");
+Check(NativeNumberGuard.ExactNativePrice("1\u202f000",1000,"1\u202f000"),"French native quote");
+Check(!NativeNumberGuard.ExactNativePrice("2.500",2500,"2,500"),"wrong locale punctuation rejected by native equivalence");
+Check(!NativeNumberGuard.ExactNativePrice("2.500",2500,"2.501"),"wrong native model reference rejected");
+Check(!NativeNumberGuard.ExactNativePrice("2.500",2501,"2.500"),"wrong model numeric value rejected");
+Check(!NativeNumberGuard.ExactNativePrice("2.50",250,"2.50"),"decimal impostor rejected");
+Check(!NativeNumberGuard.ExactNativePrice("-2,500",2500,"-2,500"),"negative impostor rejected");
+Check(!NativeNumberGuard.ExactNativePrice("buy 2,500",2500,"buy 2,500"),"extra arbitrary words rejected");
+Check(!NativeNumberGuard.ExactNativePrice("2,500.000",2500000,"2,500.000"),"mixed group separators rejected");
+Check(!NativeNumberGuard.ExactNativePrice("2,\uff15\uff10\uff10",2500,"2,\uff15\uff10\uff10"),"mixed script rejected");
+Check(NativeNumberGuard.XpMatches("Freischalten f\u00fcr:\n1.700 XP",1700,null,"XP","Freischalten f\u00fcr:","1.700"),"grouped native XP with unavailable managed culture");
+Check(NativeNumberGuard.XpMatches("Unlock for:\n1,700 XP",1700,null,"XP","Unlock for:","1,700"),"grouped native English XP with unavailable managed culture");
+Check(!NativeNumberGuard.XpMatches("Unlock for:\n1,700 XP",1700,null,"XP","Unlock for:","1.700"),"native XP reference mismatches punctuation");
 Check(TowerXpGuard.CanLearn(true, true, true, true, true, false) &&
     !TowerXpGuard.CanLearn(true, false, true, true, true, false) &&
     !TowerXpGuard.CanLearn(true, true, false, true, true, false) &&

@@ -18,13 +18,7 @@ internal sealed class TowerXpGuard
         xp >= cost && (rank == 1 || rank > 1 && prerequisite);
     internal static bool CanLearn(bool eligible, bool selected, bool price, bool button, bool route, bool pending) =>
         eligible && selected && price && button && route && !pending;
-    internal static bool DisplayedPriceMatches(string? label, int cost)
-    {
-        if (cost <= 0 || string.IsNullOrWhiteSpace(label)) return false;
-        string text = System.Text.RegularExpressions.Regex.Replace(label, "<[^>]*>", "");
-        string digits = string.Concat(text.Where(char.IsDigit));
-        return int.TryParse(digits, out int actual) && actual == cost;
-    }
+
     internal static bool NativeEvent(string eventId, string method, long target, long screen, int listeners, int entries) =>
         eventId is "PointerClick" or "PointerDown" or "PointerUp" or "Submit" &&
         method == "AcquireUpgradeAsync" && screen != 0 && target == screen && listeners == 1 && entries == 1;

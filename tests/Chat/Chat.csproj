@@ -16,5 +16,5 @@
     <Compile Include="../../mod/TowerXpGuard.cs" Link="TowerXpGuard.cs" />
     <Compile Include="../../mod/Timeline.cs" Link="Timeline.cs" />
     <Compile Include="../../mod/EmoteSnapshot.cs" Link="EmoteSnapshot.cs" />
-  </ItemGroup>
+  <Compile Include="../../mod/NativeNumberGuard.cs" Link="NativeNumberGuard.cs" /></ItemGroup>
 </Project>
