@@ -275,6 +275,25 @@ def game_action(match: str, action: Literal["start", "collect", "restart", "home
 
 
 @mcp.tool()
+def monkeys(action: Literal["open", "list", "group", "inspect", "previous", "next", "back"] = "list",
+            id: str | None = None):
+    """Navigate the normal main-menu Monkeys page and inspect one visible owned tower. Lists only visible choices, ownership and earned tower XP. Never purchases or unlocks towers."""
+    return call("monkeys", action=action, id=id)
+
+
+@mcp.tool()
+def main_tower_xp_state():
+    """Read an ordinary main-menu owned tower XP page. No active match or covered menu is allowed."""
+    return call("main_tower_xp_state")
+
+
+@mcp.tool()
+def main_tower_xp_action(action: str, confirmation: str):
+    """Submit one enabled main_tower_xp_state action with its one-use token. Same earned XP learning checks as solo battle, no direct profile writes or paid choices."""
+    return call("main_tower_xp_action", action=action, confirmation=confirmation)
+
+
+@mcp.tool()
 def tower_xp_state(match: str):
     """Read visible ordinary tower XP learning controls during solo play. Permanent XP is distinct from match cash upgrades."""
     return call("tower_xp_state", match=match)

@@ -37,6 +37,10 @@ class TransportTests(unittest.TestCase):
         request = {"op": "tower_xp_action", "match": "example", "action": "select_upgrade:Example", "confirmation": "example-token"}
         self.assertEqual(bridge.receive(io.BytesIO(bridge.frame(request)).read), request)
 
+    def test_main_xp_request_fixture(self):
+        request = {"op": "main_tower_xp_action", "action": "select_upgrade:Example", "confirmation": "example-token"}
+        self.assertEqual(bridge.receive(io.BytesIO(bridge.frame(request)).read), request)
+
     def test_limits_and_disconnect(self):
         for packet in (b"", b"\xff"*4, b"\x08\x00\x00\x00{}"):
             with self.assertRaises(bridge.GameError):

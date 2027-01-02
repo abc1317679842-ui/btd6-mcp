@@ -12,6 +12,32 @@ Check(!TowerXpGuard.SoloScope(true, true, true, false, false, false) &&
     !TowerXpGuard.SoloScope(true, false, true, true, false, false) &&
     !TowerXpGuard.SoloScope(true, false, true, false, true, false) &&
     !TowerXpGuard.SoloScope(true, false, true, false, false, true), "Non-solo/covered/ended XP scope rejected");
+Check(TowerXpGuard.MainScope(false, true, false, false, true, "TowerUpgradesUI", "UpgradeScreen"), "Normal main XP");
+Check(!TowerXpGuard.MainScope(true, true, false, false, true, "TowerUpgradesUI", "UpgradeScreen") &&
+    !TowerXpGuard.MainScope(false, false, false, false, true, "TowerUpgradesUI", "UpgradeScreen") &&
+    !TowerXpGuard.MainScope(false, true, true, false, true, "TowerUpgradesUI", "UpgradeScreen") &&
+    !TowerXpGuard.MainScope(false, true, false, true, true, "TowerUpgradesUI", "UpgradeScreen") &&
+    !TowerXpGuard.MainScope(false, true, false, false, false, "TowerUpgradesUI", "UpgradeScreen") &&
+    !TowerXpGuard.MainScope(false, true, false, false, true, "StoreUI", "StoreScreen"),
+    "Wrong phase, match, popup, busy, hidden or store XP scope rejected");
+Check(TowerXpGuard.MainContext(false,true,false,false,true,false,false),"Visible ordinary solo main context");
+Check(!TowerXpGuard.MainContext(false,true,false,false,true,true,false)&&!TowerXpGuard.MainContext(false,true,false,false,true,false,true),"Co-op and couch contexts denied");
+Check(!TowerXpGuard.MainScope(false,true,false,false,true,"TowerUpgradesUI","UpgradeScreen",true,false)&&
+    !TowerXpGuard.MainScope(false,true,false,false,true,"TowerUpgradesUI","UpgradeScreen",false,true),"Co-op and couch permanent XP screen denied");
+Check(TowerXpGuard.MainXpReady(true,"MainMenu","MainMenu",true,true,false,false,false,true)&&
+    TowerXpGuard.MainXpReady(true,"MainMenuUi","MainMenu",true,true,false,false,false,true),"Ordinary native main Monkeys entry ready");
+Check(!TowerXpGuard.MainXpReady(false,"MainMenu","MainMenu",true,true,false,false,false,true),"Busy/covered or active game not ready");
+Check(!TowerXpGuard.MainXpReady(true,"StoreUI","MainMenu",true,true,false,false,false,true)&&
+    !TowerXpGuard.MainXpReady(true,"MainMenu","StoreScreen",true,true,false,false,false,true),"Unrelated menu or type not ready");
+Check(!TowerXpGuard.MainXpReady(true,"MainMenu","MainMenu",false,true,false,false,false,true)&&
+    !TowerXpGuard.MainXpReady(true,"MainMenu","MainMenu",true,false,false,false,false,true),"Both native Play and Monkeys controls must be enabled");
+Check(!TowerXpGuard.MainXpReady(true,"MainMenu","MainMenu",true,true,true,false,false,true)&&
+    !TowerXpGuard.MainXpReady(true,"MainMenu","MainMenu",true,true,false,true,false,true)&&
+    !TowerXpGuard.MainXpReady(true,"MainMenu","MainMenu",true,true,false,false,true,true),"Maintenance, save warning and native popup all block");
+Check(!TowerXpGuard.MainXpReady(true,"MainMenu","MainMenu",true,true,false,false,false,false),"Unavailable ordinary player profile blocks");
+var crossScope = new TowerXpGuard();
+string mainToken = crossScope.Bind("main_xp:example", 10)!;
+Check(!crossScope.Consume(mainToken, "battle:example", 11), "Main token cannot authorize battle XP");
 Check(TowerXpGuard.RouteMatches("ExampleTower", "ExampleTower", false, 1, 1) &&
     !TowerXpGuard.RouteMatches("ExampleTower", "Other", false, 1, 1) &&
     !TowerXpGuard.RouteMatches("ExampleTower", "ExampleTower", true, 1, 1) &&

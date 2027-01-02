@@ -65,7 +65,8 @@ class AgentTests(unittest.TestCase):
         self.assertTrue({"heroes", "abilities", "lobby_connect", "lobby_action", "micro", "chat_pair",
                          "emotes", "chat_status", "read_messageboard", "export_messageboard"} <= tools.keys())
         self.assertIn("steps", tools["micro"].inputSchema["required"])
-        self.assertEqual(len(tools), 60)
+        self.assertEqual(len(tools), 63)
+        self.assertTrue({"monkeys", "main_tower_xp_state", "main_tower_xp_action"} <= tools.keys())
         self.assertTrue({"tower_xp_state", "tower_xp_action"} <= tools.keys())
         self.assertTrue({"maplist_maps", "maplist_play"} <= tools.keys())
         self.assertEqual(tools["maplist_play"].inputSchema["required"], ["code"])
@@ -81,6 +82,17 @@ class AgentTests(unittest.TestCase):
         call.reset_mock()
         agent.tower_xp_action("example", "learn_upgrade:Example", "example-token")
         call.assert_called_once_with("tower_xp_action", match="example", action="learn_upgrade:Example", confirmation="example-token")
+
+    @patch("agent_mcp.call")
+    def test_main_tower_xp_tools(self, call):
+        agent.monkeys("inspect", "ExampleTower")
+        call.assert_called_once_with("monkeys", action="inspect", id="ExampleTower")
+        call.reset_mock()
+        agent.main_tower_xp_state()
+        call.assert_called_once_with("main_tower_xp_state")
+        call.reset_mock()
+        agent.main_tower_xp_action("learn_upgrade:Example", "example-token")
+        call.assert_called_once_with("main_tower_xp_action", action="learn_upgrade:Example", confirmation="example-token")
 
     @patch("agent_mcp.time.sleep")
     @patch("agent_mcp.call")

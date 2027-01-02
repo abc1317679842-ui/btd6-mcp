@@ -138,6 +138,9 @@ public sealed partial class Agent : BloonsTD6Mod
     {
         var op = Arg(j, "op");
         if (op == "heroes") return HeroMenu(j);
+        if (op == "monkeys") return MainMonkeyMenu(j);
+        if (op is "main_tower_xp_state" or "main_tower_xp_action")
+            return TowerXp(j, op == "main_tower_xp_action", true);
         if (op is "lobby_state" or "lobby_action" or "lobby_ready" or "lobby_start_checked") return Lobby(j, op);
         if (op is "chat_read" or "chat_send" or "chat_pair" or "chat_status" or "chat_probe") return Chat(op, j);
         if (op == "events")

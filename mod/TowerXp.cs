@@ -38,7 +38,12 @@ public sealed partial class Agent
     {
         if (!towerXpToken.HasBinding) return;
         string context = "";
-        try { if (XpScope()) context = $"{match}:{Menu}:{XpPtr(CurrentMenu)}"; } catch { }
+        try
+        {
+            if (MainXpScope()) context = $"main_xp:{Menu}:{XpPtr(CurrentMenu)}";
+            else if (XpScope()) context = $"{match}:{Menu}:{XpPtr(CurrentMenu)}";
+        }
+        catch { }
         if (context != towerXpContext || context == "")
         {
             towerXpToken.Bind(null, Environment.TickCount64);
@@ -93,19 +98,19 @@ public sealed partial class Agent
         }
     }
 
-    private object TowerXp(JsonElement j, bool submit)
+    private object TowerXp(JsonElement j, bool submit, bool fromMain = false)
     {
-        Require(Arg(j, "match") == match, "Missing or stale match");
+        if (!fromMain) Require(Arg(j, "match") == match, "Missing or stale match");
         long now = Environment.TickCount64;
         var menu = CurrentMenu;
         string menuName = Menu;
-        bool blocked = !XpScope(), busy = now - lastMenuPress < 350;
+        bool blocked = fromMain ? !MainXpScope() : !XpScope(), busy = now - lastMenuPress < 350;
         var actions = new Dictionary<string, Action>(StringComparer.Ordinal);
         var choices = new List<object>();
         var identities = new List<string>();
         string? tower = null, selected = null;
         float? xp = null;
-        if (pendingTowerXp != null && Game.Player.HasUpgrade(pendingTowerXp.id)) pendingTowerXp = null;
+        if (!blocked && pendingTowerXp != null && Game.Player != null && Game.Player.HasUpgrade(pendingTowerXp.id)) pendingTowerXp = null;
 
         void Add(string id, Button? button)
         {
@@ -166,7 +171,7 @@ public sealed partial class Agent
             actions["close_upgrades"] = () => MenuManager.instance.Back();
             identities.Add("close_upgrades:" + XpPtr(screen));
         }
-        else if (!blocked && !busy && menuName == "")
+        else if (!fromMain && !blocked && !busy && menuName == "")
         {
             var shop = UnityEngine.Object.FindObjectOfType<ShopMenu>();
             if (shop != null && XpVisible(shop) && shop.IsInitialised() && !shop.lockToTower &&
@@ -192,7 +197,9 @@ public sealed partial class Agent
                 }
             }
         }
-        object View(string? confirmation) => new { match, menu = menuName, busy, blocked, tower, xp, selected,
+        string scope = fromMain ? "main_xp" : "match";
+        string? activeMatch = fromMain ? null : match;
+        object View(string? confirmation) => new { match = activeMatch, scope, menu = menuName, busy, blocked, tower, xp, selected,
             choices, actions = confirmation != null ? actions.Keys.ToArray() : Array.Empty<string>(),
             confirmation, pendingXp = pendingTowerXp == null ? null : new { pendingTowerXp.tower, pendingTowerXp.id, pendingTowerXp.xp } };
         if (blocked || busy || actions.Count == 0)
@@ -201,7 +208,7 @@ public sealed partial class Agent
             Require(!submit, "XP screen unavailable, busy or covered");
             return View(null);
         }
-        towerXpContext = $"{match}:{menuName}:{XpPtr(menu)}";
+        towerXpContext = $"{(fromMain ? "main_xp" : match)}:{menuName}:{XpPtr(menu)}";
         string signature = JsonSerializer.Serialize(new { towerXpContext, tower, xp, selected, choices,
             actions = identities.OrderBy(x => x).ToArray() });
         if (!submit) return View(towerXpToken.Bind(signature, now));
@@ -210,7 +217,7 @@ public sealed partial class Agent
         Require(towerXpToken.Consume(Arg(j, "confirmation"), signature, now), "Stale XP token. Refresh tower_xp_state.");
         lastMenuPress = now;
         press!();
-        Emit("tower_xp_submitted", new { action, tower, selected });
-        return new { submitted = action, match, tower, selected };
+        if (!fromMain) Emit("tower_xp_submitted", new { action, tower, selected });
+        return new { submitted = action, match = activeMatch, scope, tower, selected };
     }
 }

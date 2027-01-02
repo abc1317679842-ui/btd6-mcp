@@ -4,6 +4,15 @@ internal sealed class TowerXpGuard
 {
     internal static bool SoloScope(bool ready, bool coop, bool playing, bool gameOver, bool popup, bool busy) =>
         ready && !coop && playing && !gameOver && !popup && !busy;
+    internal static bool MainContext(bool ready,bool menuPhase,bool popup,bool busy,bool visible,bool coop,bool couch) =>
+        !ready&&menuPhase&&!popup&&!busy&&visible&&!coop&&!couch;
+    internal static bool MainScope(bool ready, bool menuPhase, bool popup, bool busy, bool visible,
+        string menu, string type,bool coop=false,bool couch=false) => MainContext(ready,menuPhase,popup,busy,visible,coop,couch) &&
+        menu == "TowerUpgradesUI" && type == "UpgradeScreen";
+    internal static bool MainXpReady(bool clear,string menu,string type,bool playEnabled,bool monkeysEnabled,
+        bool maintenance,bool saveWarning,bool showingPopups,bool profileReady) =>
+        clear&&(menu is "MainMenu" or "MainMenuUi")&&type=="MainMenu"&&playEnabled&&monkeysEnabled&&
+        !maintenance&&!saveWarning&&!showingPopups&&profileReady;
     internal static bool RouteMatches(string? id, string? selected, bool hero, long candidate, long current) =>
         !hero && !string.IsNullOrWhiteSpace(id) && id == selected && candidate != 0 && candidate == current;
     internal static int TierRank(int native, IEnumerable<int> pathTiers)
