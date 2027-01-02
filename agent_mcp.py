@@ -45,6 +45,21 @@ def title():
 
 
 @mcp.tool()
+def achievements(action: Literal["open", "list", "claim", "back", "reward_state", "next_reward"], id: int | None = None, confirmation: str | None = None):
+    """List or claim only already-earned ordinary achievements using native UI. Read reward_state before each next_reward; never repeat a pending claim."""
+    if action == "claim":
+        if id is None or id < 0 or not confirmation:
+            raise ValueError("claim requires a nonnegative achievement id and fresh list confirmation")
+        return call("achievements", action=action, id=id, confirmation=confirmation)
+    if action == "next_reward":
+        if id is not None or not confirmation:
+            raise ValueError("next_reward requires fresh reward_state confirmation and no id")
+        return call("achievements", action=action, confirmation=confirmation)
+    if action not in ("open", "list", "back", "reward_state") or id is not None or confirmation is not None:
+        raise ValueError("Unexpected achievement arguments")
+    return call("achievements", action=action)
+
+@mcp.tool()
 def maps():
     """List standard maps with unlock and save status from the main menu."""
     return call("maps")

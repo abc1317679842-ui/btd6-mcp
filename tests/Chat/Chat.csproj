@@ -13,6 +13,9 @@
     <Compile Include="../../mod/RoundState.cs" Link="RoundState.cs" />
     <Compile Include="../../mod/RecoveryGuard.cs" Link="RecoveryGuard.cs" />
     <Compile Include="../../mod/NoticeGuard.cs" Link="NoticeGuard.cs" />
+    <Compile Include="../../mod/EarnedResourceGate.cs" Link="EarnedResourceGate.cs" />
+    <Compile Include="../../mod/AchievementGuard.cs" Link="AchievementGuard.cs" />
+    <Compile Include="../../mod/AchievementRewardConfirmation.cs" Link="AchievementRewardConfirmation.cs" />
     <Compile Include="../../mod/Timeline.cs" Link="Timeline.cs" />
     <Compile Include="../../mod/EmoteSnapshot.cs" Link="EmoteSnapshot.cs" />
   </ItemGroup>

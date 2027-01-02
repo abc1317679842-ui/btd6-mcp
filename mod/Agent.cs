@@ -59,6 +59,10 @@ public sealed partial class Agent : BloonsTD6Mod
         plan = null;
         pendingMenu = null;
         notices.Bind(null);
+        achievementGuard.Clear(); achievementRewardConfirmation.Clear();
+        achievementStable.Clear();
+        achievementNextStableProbe=0;
+        if(next!="menu"&&pendingAchievement!=null)achievementRewardAway=true;
         lastPopup = null;
         nextRecoveryCheck = restoredSince = lastMenuPress = 0;
         recoveries = 0;
@@ -83,6 +87,7 @@ public sealed partial class Agent : BloonsTD6Mod
     {
         PollMapDownload();
         ObserveRecovery();
+        ObserveAchievementContext();
         DrainChat();
         RunMicro();
         host?.Pump(j => {
@@ -134,6 +139,7 @@ public sealed partial class Agent : BloonsTD6Mod
     private object Dispatch(JsonElement j)
     {
         var op = Arg(j, "op");
+        if(op=="achievements") return AchievementsMenu(j);
         if (op == "heroes") return HeroMenu(j);
         if (op is "lobby_state" or "lobby_action" or "lobby_ready" or "lobby_start_checked") return Lobby(j, op);
         if (op is "chat_read" or "chat_send" or "chat_pair" or "chat_status" or "chat_probe") return Chat(op, j);

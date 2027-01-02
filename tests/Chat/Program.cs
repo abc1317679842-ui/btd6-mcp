@@ -6,6 +6,37 @@ static void Check(bool ok, string name)
     if (!ok) throw new Exception(name);
 }
 
+var earnedFingerprint=AchievementGuard.RewardFingerprint(20,1,new[]{("MonkeyMoneyLoot",20,false),("KnowledgePointsLoot",1,false),("RandomPowerLoot",2,false)});
+Check(earnedFingerprint=="knowledge:1;mm:20;power:2","Ordinary reward fingerprint");
+Check(AchievementGuard.RewardFingerprint(20,0,new[]{("MonkeyMoneyLoot",20,true)})==null,"Reject limited");
+Check(AchievementGuard.RewardFingerprint(20,0,new[]{("MonkeyMoneyLoot",20,false),("UnknownLoot",1,false)})==null,"Reject unknown");
+Check(AchievementGuard.RewardFingerprint(19,0,new[]{("MonkeyMoneyLoot",20,false)})==null,"Reject wrong amount");
+var earned=new AchievementGuard.View(7,1,2,3,20,1,3,true,false,false,true,true,false,true,true,true,true,100,earnedFingerprint,4,-1,2);
+Check(AchievementGuard.CanClaim(earned),"Earned unclaimed is eligible");
+Check(!AchievementGuard.CanClaim(earned with { achieved=false })&&!AchievementGuard.CanClaim(earned with { profileClaimed=true })&&!AchievementGuard.CanClaim(earned with { exactBinding=false }),"Reject unearned/claimed/unbound");
+var claimGuard=new AchievementGuard();
+Check(claimGuard.Bind(new[]{earned,earned},100).Count==0,"Duplicate claim IDs not eligible");
+var claimToken=claimGuard.Bind(new[]{earned},100)[7];
+Check(!claimGuard.Consume(earned with {balance=101},claimToken,101)&&claimGuard.Consume(earned,claimToken,101)&&!claimGuard.Consume(earned,claimToken,102),"Claim token tied to exact state; one use");
+Check(AchievementGuard.ReceiptWithPoints(true,100,120,20,10,2,3,1)=="verified_profile_money_and_points","Receipt exact money and points");
+Check(!AchievementGuard.InventoryObserved(earnedFingerprint,4,5,-1,-1)&&AchievementGuard.InventoryObserved(earnedFingerprint,4,6,-1,-1),"Inventory delta verified");
+Check(AchievementGuard.SelectRewardStage(true,true,true,true,false,true,true)=="summary"&&AchievementGuard.SelectRewardStage(true,false,false,true,false,true,true)=="panel","Native summary/panel priority");
+Check(AchievementGuard.SelectRewardStage(false,false,false,true,false,true,true)==null&&AchievementGuard.SelectRewardStage(true,false,false,false,true,true,true)==null,"Reject unknown or already closed reward");
+var receiptGuard=new AchievementRewardConfirmation();
+var receiptView=new AchievementRewardConfirmation.View(7,1,2,0,"reveal",earnedFingerprint);
+var receiptToken=receiptGuard.Bind(receiptView,100)!;
+Check(!receiptGuard.Consume(receiptView with {index=1},receiptToken,101)&&receiptGuard.Consume(receiptView,receiptToken,101)&&!receiptGuard.Consume(receiptView,receiptToken,102),"Reward token tied to exact stage; one use");
+Check(receiptGuard.Bind(receiptView with {stage=null},100)==null,"Unknown reward has no token");
+receiptToken=receiptGuard.Bind(receiptView,100)!;
+Check(!receiptGuard.Consume(receiptView,receiptToken,15100),"Expired reward token");
+Check(EarnedResourceGate.Clear&&EarnedResourceGate.TryAcquire("achievement"),"Exactly one outstanding claim acquires the resource gate");
+Check(!EarnedResourceGate.ReleaseVerified("achievement",false)&&!EarnedResourceGate.TryAcquire("achievement")&&!EarnedResourceGate.TryAcquire("hero")&&!EarnedResourceGate.TryAcquire("knowledge"),"An unresolved claim blocks another resource action, even after navigation");
+claimGuard.Clear(); receiptGuard.Clear();
+Check(!EarnedResourceGate.Clear&&EarnedResourceGate.Owner=="achievement"&&!EarnedResourceGate.TryAcquire("daily"),"Clearing menu confirmations does not release a submitted claim");
+Check(EarnedResourceGate.ReleaseVerified("achievement",true)&&EarnedResourceGate.Clear,"Only exact verified receipt releases the claim gate");
+
+
+
 var room = ChatPacket.Room("match", "example");
 var lobby = ChatPacket.Room("lobby", "example");
 Check(room != lobby, "Different stages");

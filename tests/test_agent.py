@@ -60,12 +60,30 @@ class BoardTests(unittest.TestCase):
 
 
 class AgentTests(unittest.TestCase):
+    @patch("agent_mcp.call")
+    def test_ordinary_achievement_native_arguments(self, call):
+        agent.achievements("list")
+        call.assert_called_once_with("achievements", action="list")
+        call.reset_mock()
+        agent.achievements("claim", 7, "fresh")
+        call.assert_called_once_with("achievements", action="claim", id=7, confirmation="fresh")
+        call.reset_mock()
+        agent.achievements("next_reward", confirmation="fresh")
+        call.assert_called_once_with("achievements", action="next_reward", confirmation="fresh")
+        call.reset_mock()
+        for args in (("claim",), ("claim", -1,"token"), ("next_reward",), ("next_reward", 1,"token"), ("list", 1)):
+            with self.assertRaises(ValueError):
+                agent.achievements(*args)
+        call.assert_not_called()
+
+
     def test_discovery(self):
         tools = {t.name: t for t in asyncio.run(agent.mcp.list_tools())}
         self.assertTrue({"heroes", "abilities", "lobby_connect", "lobby_action", "micro", "chat_pair",
                          "emotes", "chat_status", "read_messageboard", "export_messageboard"} <= tools.keys())
         self.assertIn("steps", tools["micro"].inputSchema["required"])
-        self.assertEqual(len(tools), 58)
+        self.assertEqual(len(tools), 59)
+        self.assertIn("achievements", tools)
         self.assertTrue({"maplist_maps", "maplist_play"} <= tools.keys())
         self.assertEqual(tools["maplist_play"].inputSchema["required"], ["code"])
         self.assertIn("acknowledge_popup", tools)
