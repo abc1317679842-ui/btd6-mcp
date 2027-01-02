@@ -287,6 +287,12 @@ def game_action(match: str, action: Literal["start", "collect", "restart", "home
 
 
 @mcp.tool()
+def finish_game(match: str, action: Literal["next", "home", "freeplay", "restart"], seconds: float = 15):
+    """Submit one explicitly requested solo result button or native pause restart and observe its effect. Restart verifies a new initial match with the same settings. Never spend currency; an unknown prompt stops for review."""
+    return planning.finish_result(call, match, action, seconds)
+
+
+@mcp.tool()
 def set_option(match: str, option: Literal["pause", "speed", "auto_start"], enabled: bool):
     """Set solo pause, fast-forward or automatic round start explicitly. Resume before buying."""
     return call(option, match=match, enabled=enabled)

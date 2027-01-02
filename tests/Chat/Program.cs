@@ -231,6 +231,23 @@ disconnected.Apply(notice, false, 100);
 disconnected.Disconnect(1, Array.Empty<int>());
 Check(disconnected.Snapshot(200).Single().status == "disconnected", "Expire requests on peer departure");
 Console.WriteLine("Native routes, emotes, chat, timeline, terminal phases, round clocks, two-peer readiness and cash ledger passed.");
+Check(RecoveryGuard.CanRestartFromPause("PauseScreenUI", "playing", false, false),
+    "Ordinary live solo pause may offer a native restart");
+Check(!RecoveryGuard.CanRestartFromPause("PauseScreenUI", "playing", true, false) &&
+    !RecoveryGuard.CanRestartFromPause("PauseScreenUI", "playing", false, true) &&
+    !RecoveryGuard.CanRestartFromPause("PauseScreenUI", "defeat", false, false) &&
+    !RecoveryGuard.CanRestartFromPause("PauseScreenUI", "victory", false, false) &&
+    !RecoveryGuard.CanRestartFromPause("VictoryUI", "playing", false, false) &&
+    !RecoveryGuard.CanRestartFromPause("", "playing", false, false),
+    "Do not offer pause restart in co-op, terminal or unrelated screens");
+var pauseRestart = new RecoveryGuard("run", 100, "restart", 1000) { Callback = 17 };
+Check(!pauseRestart.Matches("other", 100, 1100, 42, 17, "Restart?", false) &&
+    !pauseRestart.Matches("run", 101, 1100, 42, 17, "Restart?", false) &&
+    !pauseRestart.Matches("run", 100, 1100, 42, 17, "Restart?", true) &&
+    !pauseRestart.Matches("run", 100, 1100, 42, 18, "Restart?", false) &&
+    pauseRestart.Matches("run", 100, 1100, 42, 17, "重新开始？", false) &&
+    !pauseRestart.Matches("run", 100, 1200, 43, 17, "重新开始？", false),
+    "Native pause restart requires the current free confirmation with exact callback and popup");
 var recovery = new RecoveryGuard("run", 100, "retry_last_round", 1000);
 const string prompt = "Retry Last Round? Are you sure? Yes";
 Check(!recovery.Matches("run", 100, 1100, 41, 50, "Restart game?", false) &&
